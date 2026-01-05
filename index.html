@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hollywood Movie Quiz 🎬</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: radial-gradient(circle, #0f2027, #203a43, #2c5364);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  color: #fff;
+  padding: 10px;
+}
+
+.quiz-container {
+  background: #111;
+  width: 100%;
+  max-width: 420px;
+  padding: 15px;
+  border-radius: 15px;
+  text-align: center;
+  box-shadow: 0 0 25px rgba(0,0,0,0.7);
+}
+
+.poster {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-bottom: 10px;
+}
+
+.timer {
+  font-size: 16px;
+  margin-bottom: 8px;
+  color: #f1c40f;
+}
+
+.question {
+  font-size: 17px;
+  margin-bottom: 10px;
+}
+
+.option {
+  background: #222;
+  padding: 12px;
+  margin: 8px 0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: 0.3s;
+  font-size: 15px;
+}
+
+.option:hover {
+  background: #333;
+}
+
+.correct {
+  background: #2ecc71;
+  color: #000;
+}
+
+.wrong {
+  background: #e74c3c;
+}
+
+button {
+  margin-top: 12px;
+  padding: 12px;
+  width: 100%;
+  border: none;
+  border-radius: 8px;
+  background: #f39c12;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+@media (max-width: 480px) {
+  .poster {
+    height: 180px;
+  }
+  .question {
+    font-size: 16px;
+  }
+  .option {
+    font-size: 14px;
+    padding: 14px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+
+   <div class="quiz-container">
+
+
+  <img id="poster" class="poster"
+     onerror="this.onerror=null;this.src='https://via.placeholder.com/500x750?text=Movie+Poster';">
+  <div class="timer">⏱️ Time: <span id="time">15</span>s</div>
+  <div class="question" id="question"></div>
+  <div id="options"></div>
+  <button id="nextBtn" onclick="nextQuestion()" style="display:none;">Next</button>
+</div>
+<audio id="correctSound" src="https://assets.mixkit.co/sfx/preview/mixkit-correct-answer-tone-2870.mp3"></audio>
+<audio id="wrongSound" src="https://assets.mixkit.co/sfx/preview/mixkit-wrong-answer-fail-notification-946.mp3"></audio>
+<audio id="timeSound" src="https://assets.mixkit.co/sfx/preview/mixkit-alarm-tone-996.mp3"></audio>
+
+<script>
+const questions = [
+  { q:"Who directed Interstellar?", options:["Spielberg","Christopher Nolan","James Cameron","Ridley Scott"], answer:1,
+    poster:"Interstellar.jpg"},
+  { q:"Once Upon a Time in Hollywood is about?", options:["Music","Hollywood Film Industry","Politics","Fashion"], answer:1,
+    poster:"Once-upon-a-time-in-Hollywood.jpg"},
+  { q:"First rule of Fight Club?", options:["No weapons","Fight daily","Never talk about Fight Club","Only boxing"], answer:2,
+    poster:"Fight-club.jpg"},
+  { q:"La La Land genre?", options:["Thriller","Sci-Fi","Musical Romance","Horror"], answer:2,
+    poster:"La-la-land.jpg"},
+  { q:"Arrival focuses on?", options:["Alien war","Dreams","Time & Language","Space race"], answer:2,
+    poster:"Arrival.png"},
+  { q:"Paul Atreides house?", options:["Stark","Harkonnen","Atreides","Targaryen"], answer:2,
+    poster:"Dune.jpg"},
+  { q:"Head of Corleone family?", options:["Michael","Sonny","Vito","Fredo"], answer:2,
+    poster:"The-godfather.jpg"},
+  { q:"Heath Ledger villain?", options:["Bane","Joker","Two-Face","Riddler"], answer:1,
+    poster:"The-dark-knight.jpg"},
+  { q:"Goodfellas is about?", options:["Police","Mafia Life","Sports","Law"], answer:1,
+    poster:"Goodfellas.jpg"},
+  { q:"Se7en is based on?", options:["Seven murders","Seven days","Seven sins","Seven cities"], answer:2,
+    poster:"Seven.jpg"},
+  { q:"The Shawshank Redemption is mainly set in?", options:["Court","Hospital","Prison","School"], answer:2,
+    poster:"The-Shawshank-redemption.jpg"},
+  { q:"Who directed Pulp Fiction?", options:["Scorsese","Tarantino","Nolan","Fincher"], answer:1,
+    poster:"Pulp-fiction.jpg"},
+  { q:"The Prestige revolves around?", options:["Politics","Magic & Rivalry","Crime","War"], answer:1,
+    poster:"The-prestige.jpg"},
+  { q:"Blade Runner 2049 belongs to which genre?", options:["Romance","Sci-Fi","Comedy","Horror"], answer:1,
+    poster:"Blade-runner.jpg"},
+  { q:"Parasite won Oscar for?", options:["Best Actor","Best Director","Best Picture","Best Music"], answer:2,
+    poster:"Parasite.jpg"},
+  { q:"Whiplash focuses on which art?", options:["Dance","Music","Painting","Acting"], answer:1,
+    poster:"Whiplash.jpg"},
+  { q:"Joker is a character from?", options:["Marvel","DC Comics","Image Comics","Dark Horse"], answer:1,
+    poster:"Joker.jpg"},
+  { q:"Forrest Gump is famous for which quote?", options:["Why so serious?","Life is beautiful","Life is like a box of chocolates","I am inevitable"], answer:2,
+    poster:"Forrest-gump.jpg"},
+  { q:"Inception mainly deals with?", options:["Dreams","Time travel","Aliens","Robots"], answer:0,
+    poster:"Inception.jpg"},
+  { q:"The Silence of the Lambs features which iconic villain?", options:["Joker","Hannibal Lecter","Norman Bates","Freddy Krueger"], answer:1,
+    poster:"Silence-of-the-lambs.jpg"}
+];
+
+let i = 0, score = 0, time = 15, timer;
+
+const qEl = document.getElementById("question");
+const optEl = document.getElementById("options");
+const poster = document.getElementById("poster");
+const timeEl = document.getElementById("time");
+const nextBtn = document.getElementById("nextBtn");
+
+function loadQuestion() {
+  clearInterval(timer);
+  time = 15;
+  timeEl.textContent = time;
+  timer = setInterval(() => {
+    time--;
+    timeEl.textContent = time;
+    if (time === 0) {
+      document.getElementById("timeSound").play();
+      clearInterval(timer);
+      nextBtn.style.display = "block";
+    }
+  }, 1000);
+
+  const q = questions[i];
+  qEl.textContent = q.q;
+  poster.src = q.poster;
+  optEl.innerHTML = "";
+  nextBtn.style.display = "none";
+
+  q.options.forEach((o, idx) => {
+    const div = document.createElement("div");
+    div.className = "option";
+    div.textContent = o;
+    div.onclick = () => check(div, idx);
+    optEl.appendChild(div);
+  });
+}
+
+function check(el, idx) {
+  clearInterval(timer);
+  const ans = questions[i].answer;
+  if (idx === ans) {
+    el.classList.add("correct");
+    document.getElementById("correctSound").play();
+    score++;
+  } else {
+    el.classList.add("wrong");
+    optEl.children[ans].classList.add("correct");
+    document.getElementById("wrongSound").play();
+  }
+  nextBtn.style.display = "block";
+}
+function getRank(score) {
+  if (score >= 18) return "🎬 Movie Buff";
+  if (score >= 14) return "🍿 Film Enthusiast";
+  if (score >= 10) return "🎥 Casual Viewer";
+  if (score >= 5)  return "🙂 Beginner";
+  return "😴 Needs Practice";
+}
+function saveScore(name, score, total) {
+  const rank = getRank(score, total);
+
+  const newEntry = {
+    name: name,
+    score: score,
+    total: total,
+    rank: rank
+  };
+
+  let leaderboard = JSON.parse(localStorage.getItem("leaderboard")) || [];
+  leaderboard.push(newEntry);
+
+  leaderboard.sort((a, b) => b.score - a.score);
+
+  leaderboard = leaderboard.slice(0, 5);
+
+  localStorage.setItem("leaderboard", JSON.stringify(leaderboard));
+}
+function getLeaderboardHTML() {
+  const leaderboard = JSON.parse(localStorage.getItem("leaderboard")) || [];
+
+  if (leaderboard.length === 0) {
+    return "<p>No scores yet.</p>";
+  }
+
+  let html = `<h3>🏆 Leaderboard</h3><ol>`;
+  leaderboard.forEach(entry => {
+    html += `<li>
+      <b>${entry.name}</b> – ${entry.score}/${entry.total} 
+      <span style="color:#f1c40f">(${entry.rank})</span>
+    </li>`;
+  });
+  html += `</ol>`;
+
+  return html;
+}
+function shareOnWhatsApp(score, total) {
+  const rank = getRank(score, total);
+  const quizLink = window.location.href;
+
+  const message =
+    `🎬 Hollywood Movie Quiz!\n` +
+    `I scored ${score}/${total}\n` +
+    `Rank: ${rank}\n\n` +
+    `Can you beat my score? 🍿\n` +
+    `${quizLink}`;
+
+  const url = "https://wa.me/?text=" + encodeURIComponent(message);
+  window.open(url, "_blank");
+}
+function shareScore(score, total) {
+  const rank = getRank(score, total);
+  const quizLink = window.location.href;
+
+  const text =
+`🎬 Hollywood Movie Quiz!
+I scored ${score}/${total}
+Rank: ${rank}
+
+Can you beat my score? 🍿
+${quizLink}`;
+
+  if (navigator.share) {
+    navigator.share({
+      title: "Hollywood Movie Quiz",
+      text: text,
+      url: quizLink
+    }).catch(() => {});
+  } else {
+    navigator.clipboard.writeText(text);
+    alert("Share text copied! Paste it on Instagram, Twitter, etc.");
+  }
+}
+function shareOnTwitter(score, total) {
+  const rank = getRank(score, total);
+  const quizLink = window.location.href;
+
+  const tweet =
+    `🎬 Hollywood Movie Quiz!\n` +
+    `I scored ${score}/${total}\n` +
+    `Rank: ${rank}\n\n` +
+    `Can you beat me? 🍿\n` +
+    quizLink;
+
+  const url =
+    "https://twitter.com/intent/tweet?text=" +
+    encodeURIComponent(tweet);
+
+  window.open(url, "_blank");
+}
+
+
+function nextQuestion() {
+  i++;
+  if (i < questions.length) loadQuestion();
+  else {
+    const playerName = prompt("Enter your name:");
+saveScore(playerName || "Player", score, questions.length);
+
+document.querySelector(".quiz-container").innerHTML = `
+  <h2>🎉 Quiz Completed</h2>
+
+  <p>Your Score: <b>${score}/${questions.length}</b></p>
+  <p>Your Rank: <b>${getRank(score, questions.length)}</b></p>
+
+  ${getLeaderboardHTML()}
+
+  <button onclick="shareOnWhatsApp(${score}, ${questions.length})">
+    🟢 Share on WhatsApp
+  </button>
+
+  <button onclick="shareOnTwitter(${score}, ${questions.length})">
+    🐦 Share on Twitter / X
+  </button>
+
+  <button onclick="shareScore(${score}, ${questions.length})">
+    📤 Share to Instagram & Other Apps
+  </button>
+
+  <button onclick="location.reload()">Play Again</button>`;
+
+
+  }
+ }
+
+
+loadQuestion();
+</script>
+
+</body>
+</html>
